@@ -5,7 +5,7 @@
   <parent>
     <groupId>org.jenkins-ci.plugins</groupId>
     <artifactId>plugin</artifactId>
-    <version>6.2116.v7501b_67dc517</version>
+    <version>6.2250.va_d01d559a_209</version>
     <relativePath />
   </parent>
 
@@ -34,18 +34,17 @@
 
   <properties>
     <!-- Bump when baseline was bumped -->
-    <revision>603</revision>
+    <revision>608</revision>
     <changelist>999999-SNAPSHOT</changelist>
-    <jenkins.baseline>2.528</jenkins.baseline>
+    <jenkins.baseline>2.555</jenkins.baseline>
     <jenkins.version>${jenkins.baseline}.3</jenkins.version>
 
     <!-- Jenkins Plug-in Dependencies Versions -->
-    <gitea.version>268.v75e47974c01d</gitea.version>
+    <gitea.version>288.v41a_62fb_689a_c</gitea.version>
 
     <!-- Test Library Dependencies Versions -->
-    <assertj.version>3.27.6</assertj.version>
+    <assertj.version>3.27.7</assertj.version>
     <wiremock.version>3.13.2</wiremock.version>
-    <testcontainers.version>1.21.0</testcontainers.version>
 
     <pmd.printFailingErrors>true</pmd.printFailingErrors>
 
@@ -61,7 +60,7 @@
       <dependency>
         <groupId>io.jenkins.tools.bom</groupId>
         <artifactId>bom-${jenkins.baseline}.x</artifactId>
-        <version>5933.vcf06f7b_5d1a_2</version>
+        <version>7436.v02974117228b_</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
