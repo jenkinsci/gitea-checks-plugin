@@ -12,8 +12,8 @@ import hudson.plugins.git.util.BuildData;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.util.Objects;
 import java.util.Optional;
-import org.apache.commons.lang3.StringUtils;
 
 /**
  * Provides a {@link GiteaChecksContext} for a Jenkins job that uses a supported
@@ -48,7 +48,7 @@ class GitSCMChecksContext extends GiteaChecksContext {
     public String getHeadSha() {
         try {
             String head = getGitCommitEnvironment();
-            if (StringUtils.isNotBlank(head)) {
+            if (!head.isBlank()) {
                 return head;
             }
             return getLastBuiltRevisionFromBuildData();
@@ -59,7 +59,7 @@ class GitSCMChecksContext extends GiteaChecksContext {
     }
 
     public String getGitCommitEnvironment() throws IOException, InterruptedException {
-        return StringUtils.defaultString(run.getEnvironment(TaskListener.NULL).get("GIT_COMMIT"));
+        return Objects.requireNonNullElse(run.getEnvironment(TaskListener.NULL).get("GIT_COMMIT"), "");
     }
 
     private String getLastBuiltRevisionFromBuildData() {
@@ -113,7 +113,7 @@ class GitSCMChecksContext extends GiteaChecksContext {
 
     @VisibleForTesting
     String getRepository(final String repositoryUrl) {
-        if (StringUtils.isBlank(repositoryUrl)) {
+        if (repositoryUrl == null || repositoryUrl.isBlank()) {
             return "";
         }
 
@@ -125,15 +125,20 @@ class GitSCMChecksContext extends GiteaChecksContext {
                 return "";
             }
 
-            String[] pathParts = StringUtils.removeStart(url.getPath(), "/").split("/");
+            String path = url.getPath();
+            String[] pathParts = (path.startsWith("/") ? path.substring(1) : path).split("/");
             if (pathParts.length == 2) {
-                return pathParts[0] + "/" + StringUtils.removeEnd(pathParts[1], ".git");
+                return pathParts[0] + "/" + removeGitSuffix(pathParts[1]);
             }
         } else if (repositoryUrl.matches("git@.+:.+\\/.+")) {
-            return StringUtils.removeEnd(repositoryUrl.split(":")[1], ".git");
+            return removeGitSuffix(repositoryUrl.split(":")[1]);
         }
 
         return "";
+    }
+
+    private static String removeGitSuffix(final String value) {
+        return value.endsWith(".git") ? value.substring(0, value.length() - ".git".length()) : value;
     }
 
     @Override
@@ -172,7 +177,7 @@ class GitSCMChecksContext extends GiteaChecksContext {
         }
 
         String repository = getRepository();
-        if (StringUtils.isEmpty(repository)) {
+        if (repository.isEmpty()) {
             logger.logError("Repository url is not valid, requiring one of the following schemes:\n"
                     + "\t1. \"git@git-server:repository-owner/repository(.git)\"\n"
                     + "\t2. \"http(s)://git-server/repository-owner/repository(.git)\"");

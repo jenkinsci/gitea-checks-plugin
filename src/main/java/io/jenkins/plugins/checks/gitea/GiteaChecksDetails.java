@@ -7,7 +7,6 @@ import java.net.URI;
 import java.time.ZoneOffset;
 import java.util.Date;
 import java.util.Optional;
-import org.apache.commons.lang3.StringUtils;
 import org.jenkinsci.plugin.gitea.client.api.GiteaCommitState;
 
 /**
@@ -40,7 +39,7 @@ class GiteaChecksDetails {
 
     public String getName() {
         return details.getName()
-                .filter(StringUtils::isNotBlank)
+                .filter(name -> !name.isBlank())
                 .orElseThrow(() -> new IllegalArgumentException("The check name is blank."));
     }
 
@@ -97,12 +96,13 @@ class GiteaChecksDetails {
      * @return an URL of the site
      */
     public Optional<String> getDetailsURL() {
-        if (details.getDetailsURL().filter(StringUtils::isBlank).isPresent()) {
+        if (details.getDetailsURL().filter(String::isBlank).isPresent()) {
             return Optional.empty();
         }
 
         details.getDetailsURL().ifPresent(url -> {
-            if (!StringUtils.equalsAny(URI.create(url).getScheme(), "http", "https")) {
+            String scheme = URI.create(url).getScheme();
+            if (!"http".equals(scheme) && !"https".equals(scheme)) {
                 throw new IllegalArgumentException("The details url is not http or https scheme: " + url);
             }
         });
