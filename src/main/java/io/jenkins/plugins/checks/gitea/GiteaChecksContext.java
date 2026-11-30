@@ -5,8 +5,8 @@ import edu.hm.hafner.util.FilteredLog;
 import edu.umd.cs.findbugs.annotations.CheckForNull;
 import hudson.model.Job;
 import hudson.model.Run;
+import java.util.Objects;
 import java.util.Optional;
-import org.apache.commons.lang3.StringUtils;
 
 /**
  * Base class for a context that publishes Gitea checks.
@@ -76,7 +76,7 @@ public abstract class GiteaChecksContext {
      * @return the credentials
      */
     public StandardCredentials getCredentials() {
-        return getGiteaAppCredentials(StringUtils.defaultIfEmpty(getCredentialsId(), ""));
+        return getGiteaAppCredentials(Objects.requireNonNullElse(getCredentialsId(), ""));
     }
 
     /**
@@ -103,12 +103,13 @@ public abstract class GiteaChecksContext {
     }
 
     protected boolean hasGiteaAppCredentials() {
-        return findGiteaAppCredentials(StringUtils.defaultIfEmpty(getCredentialsId(), ""))
+        return findGiteaAppCredentials(Objects.requireNonNullElse(getCredentialsId(), ""))
                 .isPresent();
     }
 
     protected boolean hasCredentialsId() {
-        return StringUtils.isNoneBlank(getCredentialsId());
+        var id = getCredentialsId();
+        return id != null && !id.isBlank();
     }
 
     protected boolean hasValidCredentials(final FilteredLog logger) {

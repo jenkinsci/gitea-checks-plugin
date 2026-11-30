@@ -242,6 +242,57 @@ class GiteaSCMSourceChecksContextTest {
         assertThat(logger.getErrorMessages()).contains("No HEAD SHA found for jenkinsci/gitea-checks");
     }
 
+    @Test
+    void shouldThrowIllegalStateExceptionWhenGetHeadShaButHashIsBlank() {
+        var job = mock(Job.class);
+        SCMHead head = mock(SCMHead.class);
+        SCMRevision revision = mock(SCMRevision.class);
+        GiteaSCMSource source = mock(GiteaSCMSource.class);
+
+        when(job.getName()).thenReturn("gitea-checks-plugin");
+
+        assertThatThrownBy(GiteaSCMSourceChecksContext.fromJob(
+                        job, URL, createGiteaSCMFacadeWithRevision(job, source, head, revision, " "))::getHeadSha)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("No SHA found for job: gitea-checks-plugin");
+    }
+
+    @Test
+    void shouldReturnFalseWhenValidateContextButCredentialsIdIsBlank() {
+        Job<?, ?> job = mock(Job.class);
+        GiteaSCMSource source = mock(GiteaSCMSource.class);
+        FilteredLog logger = new FilteredLog("");
+
+        when(source.getCredentialsId()).thenReturn(" ");
+
+        assertThat(GiteaSCMSourceChecksContext.fromJob(job, URL, createGiteaSCMFacadeWithSource(job, source))
+                        .isValid(logger))
+                .isFalse();
+        assertThat(logger.getErrorMessages()).contains("No credentials found");
+    }
+
+    @Test
+    void shouldReturnFalseWhenValidateContextButSHAIsBlank() {
+        var run = mock(Run.class);
+        var job = mock(Job.class);
+        GiteaSCMSource source = mock(GiteaSCMSource.class);
+        StandardCredentials credentials = mock(StandardCredentials.class);
+        PullRequestSCMRevision revision = mock(PullRequestSCMRevision.class);
+        FilteredLog logger = new FilteredLog("");
+
+        when(run.getParent()).thenReturn(job);
+        when(source.getRepoOwner()).thenReturn("jenkinsci");
+        when(source.getRepository()).thenReturn("gitea-checks");
+
+        SCMFacade facade = createGiteaSCMFacadeWithCredentials(job, source, credentials, "1");
+        when(facade.findRevision(source, run)).thenReturn(Optional.of(revision));
+        when(facade.findHash(revision)).thenReturn(Optional.of(" "));
+
+        assertThat(GiteaSCMSourceChecksContext.fromRun(run, URL, facade).isValid(logger))
+                .isFalse();
+        assertThat(logger.getErrorMessages()).contains("No HEAD SHA found for jenkinsci/gitea-checks");
+    }
+
     private SCMFacade createGiteaSCMFacadeWithRevision(
             final Job<?, ?> job,
             final GiteaSCMSource source,

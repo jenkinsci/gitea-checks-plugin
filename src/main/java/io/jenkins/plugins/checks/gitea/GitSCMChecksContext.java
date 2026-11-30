@@ -12,9 +12,8 @@ import hudson.plugins.git.util.BuildData;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.util.Objects;
 import java.util.Optional;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.math.NumberUtils;
 
 /**
  * Provides a {@link GiteaChecksContext} for a Jenkins job that uses a supported
@@ -49,18 +48,18 @@ class GitSCMChecksContext extends GiteaChecksContext {
     public String getHeadSha() {
         try {
             String head = getGitCommitEnvironment();
-            if (StringUtils.isNotBlank(head)) {
+            if (!head.isBlank()) {
                 return head;
             }
             return getLastBuiltRevisionFromBuildData();
         } catch (IOException | InterruptedException e) {
             // ignore and return a default
         }
-        return StringUtils.EMPTY;
+        return "";
     }
 
     public String getGitCommitEnvironment() throws IOException, InterruptedException {
-        return StringUtils.defaultString(run.getEnvironment(TaskListener.NULL).get("GIT_COMMIT"));
+        return Objects.requireNonNullElse(run.getEnvironment(TaskListener.NULL).get("GIT_COMMIT"), "");
     }
 
     private String getLastBuiltRevisionFromBuildData() {
@@ -71,14 +70,14 @@ class GitSCMChecksContext extends GiteaChecksContext {
                 return lastBuiltRevision.getSha1().getName();
             }
         }
-        return StringUtils.EMPTY;
+        return "";
     }
 
     @Override
     public String getRepository() {
         String repositoryURL = getUserRemoteConfig().getUrl();
         if (repositoryURL == null) {
-            return StringUtils.EMPTY;
+            return "";
         }
 
         return getRepository(repositoryURL);
@@ -106,7 +105,7 @@ class GitSCMChecksContext extends GiteaChecksContext {
         try {
             url = new URL(repoUrl);
         } catch (MalformedURLException e) {
-            return StringUtils.EMPTY;
+            return "";
         }
 
         return "https://" + url.getHost();
@@ -114,8 +113,8 @@ class GitSCMChecksContext extends GiteaChecksContext {
 
     @VisibleForTesting
     String getRepository(final String repositoryUrl) {
-        if (StringUtils.isBlank(repositoryUrl)) {
-            return StringUtils.EMPTY;
+        if (repositoryUrl == null || repositoryUrl.isBlank()) {
+            return "";
         }
 
         if (repositoryUrl.startsWith("http")) {
@@ -123,18 +122,23 @@ class GitSCMChecksContext extends GiteaChecksContext {
             try {
                 url = new URL(repositoryUrl);
             } catch (MalformedURLException e) {
-                return StringUtils.EMPTY;
+                return "";
             }
 
-            String[] pathParts = StringUtils.removeStart(url.getPath(), "/").split("/");
-            if (pathParts.length == NumberUtils.INTEGER_TWO) {
-                return pathParts[0] + "/" + StringUtils.removeEnd(pathParts[1], ".git");
+            String path = url.getPath();
+            String[] pathParts = (path.startsWith("/") ? path.substring(1) : path).split("/");
+            if (pathParts.length == 2) {
+                return pathParts[0] + "/" + removeGitSuffix(pathParts[1]);
             }
         } else if (repositoryUrl.matches("git@.+:.+\\/.+")) {
-            return StringUtils.removeEnd(repositoryUrl.split(":")[1], ".git");
+            return removeGitSuffix(repositoryUrl.split(":")[1]);
         }
 
-        return StringUtils.EMPTY;
+        return "";
+    }
+
+    private static String removeGitSuffix(final String value) {
+        return value.endsWith(".git") ? value.substring(0, value.length() - ".git".length()) : value;
     }
 
     @Override
@@ -173,7 +177,7 @@ class GitSCMChecksContext extends GiteaChecksContext {
         }
 
         String repository = getRepository();
-        if (StringUtils.isEmpty(repository)) {
+        if (repository.isEmpty()) {
             logger.logError("Repository url is not valid, requiring one of the following schemes:\n"
                     + "\t1. \"git@git-server:repository-owner/repository(.git)\"\n"
                     + "\t2. \"http(s)://git-server/repository-owner/repository(.git)\"");
