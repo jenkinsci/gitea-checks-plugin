@@ -34,13 +34,13 @@
 
   <properties>
     <!-- Bump when baseline was bumped -->
-    <revision>608</revision>
+    <revision>609</revision>
     <changelist>999999-SNAPSHOT</changelist>
     <jenkins.baseline>2.555</jenkins.baseline>
     <jenkins.version>${jenkins.baseline}.3</jenkins.version>
 
     <!-- Jenkins Plug-in Dependencies Versions -->
-    <gitea.version>288.v41a_62fb_689a_c</gitea.version>
+    <gitea.version>293.vf54f803cf161</gitea.version>
 
     <!-- Test Library Dependencies Versions -->
     <assertj.version>3.27.7</assertj.version>
