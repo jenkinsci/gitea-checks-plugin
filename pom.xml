@@ -44,7 +44,7 @@
 
     <!-- Test Library Dependencies Versions -->
     <assertj.version>3.27.7</assertj.version>
-    <wiremock.version>3.13.2</wiremock.version>
+    <wiremock.version>3.13.3</wiremock.version>
 
     <pmd.printFailingErrors>true</pmd.printFailingErrors>
 
