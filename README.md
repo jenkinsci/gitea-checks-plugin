@@ -21,7 +21,9 @@ from [gitea-plugin](https://github.com/jenkinsci/gitea-plugin).
  
 ## Features
 
-*Prerequsite: Jenkins needs to have a valid *Gitea server* configuration with Gitea API credentials in Jenkins settings .*
+*Prerequsite: Jenkins needs to have a valid *Gitea server* configuration with Gitea API credentials in Jenkins settings .
+
+Gitea token needs api write access to show the status on pull requests [(how to show status on the pull request #61)](https://github.com/jenkinsci/gitea-checks-plugin/issues/61)*
 
 ### Build Status Check
 
