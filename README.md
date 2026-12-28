@@ -1,4 +1,4 @@
-# Gitea Checks API Plugin
+# Gitea Checks API Plugin <!-- omit in toc -->
 
 [![Build Status](https://ci.jenkins.io/buildStatus/icon?job=Plugins%2Fgitea-checks-plugin%2Fmain)](https://ci.jenkins.io/job/Plugins/job/gitea-checks-plugin/job/main)
 [![Coverage](https://ci.jenkins.io/buildStatus/icon?job=Plugins%2Fgitea-checks-plugin%2Fmain&subject=coverage&status=%24%7BinstructionCoverage%7D&color=%24%7BcolorInstructionCoverage%7D)](https://ci.jenkins.io/job/Plugins/job/gitea-checks-plugin/job/main/coverage)
@@ -14,14 +14,61 @@ This plugin publishes checks to Gitea through Gitea API, while it implements the
 from [gitea-plugin](https://github.com/jenkinsci/gitea-plugin).
 
 - [Features](#features)
+  - [Using the plugin with Jenkins](#using-the-plugin-with-jenkins)
+    - [1. Configure the Gitea server](#1-configure-the-gitea-server)
+    - [2. Set up a job](#2-set-up-a-job)
+    - [3. Publish checks from a Pipeline](#3-publish-checks-from-a-pipeline)
   - [Build Status Check](#build-status-check)
- - [Contributing](#contributing)
- - [Acknowledgements](#acknowledgements)
- - [LICENSE](#license)
+- [Contributing](#contributing)
+- [Acknowledgements](#acknowledgements)
+- [LICENSE](#license)
  
 ## Features
 
-*Prerequsite: Jenkins needs to have a valid *Gitea server* configuration with Gitea API credentials in Jenkins settings .*
+*Prerequisite: Jenkins needs a Gitea server configured in Jenkins settings, and jobs need Gitea API credentials.*
+
+### Using the plugin with Jenkins
+
+This plugin lets Jenkins publish checks from the Checks API as Gitea commit statuses. Install the Gitea and Gitea Checks plugins.
+
+#### 1. Configure the Gitea server
+
+Open **Manage Jenkins** → **System**, find **Gitea Servers**, and add your server's name and URL. To let Jenkins manage webhooks, enable **Manage hooks** and select a token credential.
+
+#### 2. Set up a job
+
+Create an **Organization Folder** or **Multibranch Pipeline** with a Gitea source. Select your server, the repository owner, and a Gitea personal access token credential. This credential is used to publish checks, so it needs permission to write commit statuses.
+
+Jobs using plain Git are also supported if the remote is `https://server/owner/repository.git` (default port) and its credential is accepted by the Gitea plugin.
+
+#### 3. Publish checks from a Pipeline
+
+In a Multibranch Pipeline, add the `publishChecks` steps to the `Jenkinsfile` in your repository; no extra job setting is needed for this plugin.
+
+```groovy
+pipeline {
+    agent any
+
+    stages {
+        stage('Build') {
+            steps {
+                publishChecks name: 'Build Check', status: 'IN_PROGRESS', summary: 'Build is in progress.'
+                echo 'Building the project...'
+            }
+        }
+    }
+    post {
+        success {
+            publishChecks name: 'Build Check', status: 'COMPLETED', conclusion: 'SUCCESS', summary: 'Build succeeded.'
+        }
+        unsuccessful {
+            publishChecks name: 'Build Check', status: 'COMPLETED', conclusion: 'FAILURE', summary: 'Build did not succeed.'
+        }
+    }
+}
+```
+
+The check `name` becomes the status context, `summary` becomes the description (up to 256 characters), and `detailsURL`, if set, becomes the target link.
 
 ### Build Status Check
 
